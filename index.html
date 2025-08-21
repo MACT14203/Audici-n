@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Coral Municipal de Ponce — Audiciones SATB</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f1a">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#12192b; --panel-2:#0f1526; --text:#e9f0ff; --muted:#a9b6d6;
+    --accent:#7aa8ff; --ok:#19d27c; --bad:#ff5e7e; --warn:#ffd166;
+    --glow: 0 0 24px rgba(122,168,255,.35), 0 0 64px rgba(122,168,255,.15);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(1200px 800px at 80% -20%,#1a2350 0%,transparent 50%),
+               radial-gradient(900px 900px at -10% 120%,#15233f 0%,transparent 40%),var(--bg);
+    color:var(--text);font-family:"Plus Jakarta Sans",system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  }
+  .container{max-width:1100px;margin:0 auto;padding:20px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#203a83,#375ef6);box-shadow:var(--glow);position:relative;overflow:hidden}
+  .logo::after{content:"♪";position:absolute;left:6px;top:6px;font-weight:800;color:#ffffff55;font-size:28px}
+  h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.3px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+  select, button, textarea{
+    background:var(--panel);color:var(--text);border:1px solid #243055;border-radius:12px;
+    padding:10px 12px;font-size:14px;outline:none;transition:.25s box-shadow,.25s transform,.25s border-color
+  }
+  select:hover,button:hover,textarea:hover{box-shadow:var(--glow)}
+  button{cursor:pointer;font-weight:700;letter-spacing:.3px}
+  button.primary{background:linear-gradient(135deg,#2a48a3,#4f78ff);border-color:#5f86ff}
+  button.ghost{background:var(--panel-2)}
+  button.warn{background:#3a2a00;border-color:#7a5f00}
+  button.success{background:#0f3a2a;border-color:#199d66}
+  button.danger{background:#3a0f12;border-color:#7a1f25}
+  button:active{transform:translateY(1px)}
+  .grid{display:grid;grid-template-columns:2.2fr 1.2fr;gap:14px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.00));border:1px solid #1f2b4a;border-radius:16px;padding:14px}
+  .card h2{margin:4px 0 10px 0;font-size:16px;font-weight:800;color:var(--muted)}
+  .voiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .singer{background:var(--panel-2);border:1px solid #233157;border-radius:14px;padding:10px;display:grid;gap:8px;transition:.25s transform,.25s box-shadow}
+  .singer:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .voiceTag{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid #30406e;background:#0d1430;color:#a8c1ff;letter-spacing:.5px}
+  .name{font-weight:700}
+  .stars{display:flex;gap:4px}
+  .star{width:22px;height:22px;border-radius:6px;border:1px solid #30406e;background:#0e1733;display:grid;place-items:center;cursor:pointer;transition:.2s transform,.2s background}
+  .star.active{background:linear-gradient(180deg,#ffd166,#ffad3a);border-color:#ffce5a;color:#301b00}
+  .star:active{transform:scale(.95)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .participation{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px}
+  .chip{border-radius:999px;padding:8px 10px;font-size:12px;border:1px solid #2a375f;background:#0c1226;display:flex;align-items:center;gap:8px}
+  .chip.clickable{cursor:pointer}
+  .dot{width:8px;height:8px;border-radius:99px}
+  .chip.pending .dot{background:var(--bad); box-shadow:0 0 12px #ff4d6d55}
+  .chip.done .dot{background:var(--ok);  box-shadow:0 0 12px #29e07f55}
+  .chip.absent{background:#332a00;border-color:#7a5f00}
+  .chip.absent .dot{background:var(--warn); box-shadow:0 0 12px #ffd16666}
+  .mini{font-size:12px;color:var(--muted)}
+  textarea{width:100%;min-height:90px;resize:vertical}
+  .footerActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+  .history{display:grid;gap:10px}
+  .saveItem{border:1px dashed #30406e;border-radius:14px;padding:10px;background:#0c1326}
+  .saveItem h3{margin:0 0 6px 0;font-size:14px}
+  .saveItem .mini{display:block;margin-top:6px}
+  .flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .legend{display:flex;gap:8px;flex-wrap:wrap}
+  .legend .lg{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);border:1px solid #233157;border-radius:999px;padding:6px 10px;background:#0d1430}
+  .pill{padding:4px 8px;border:1px solid #32406b;border-radius:999px;background:#101937;color:#a8c1ff;font-weight:800;font-size:11px}
+  .pulse{animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(122,168,255,.4)}70%{box-shadow:0 0 0 16px rgba(122,168,255,0)}100%{box-shadow:0 0 0 0 rgba(122,168,255,0)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo pulse"></div>
+      <div>
+        <h1>Coral Municipal de Ponce • App de Audiciones</h1>
+        <div class="mini">Cuartetos/Octetos • Sin repetir • Completa con faltantes • Ausentes • Estrellas • PDF • PWA</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="mode">
+        <option value="quartet">Cuarteto (SATB)</option>
+        <option value="octet">Octeto (SSAA TTBB)</option>
+      </select>
+      <button class="primary" id="btnGenerate">Generar grupo</button>
+      <button class="ghost" id="btnClearStars" title="Borrar estrellas actuales">Borrar estrellas</button>
+      <button class="ghost" id="btnResetCurrent" title="Reset selección actual">Reset grupo</button>
+      <button class="danger" id="btnHardReset" title="Reset TOTAL con código">Reset TOTAL</button>
+      <button class="ghost" id="btnInstall" style="display:none" title="Instalar app en este dispositivo">Instalar app</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Grupo seleccionado</h2>
+      <div class="legend">
+        <span class="lg"><span class="pill">S</span> Soprano</span>
+        <span class="lg"><span class="pill">A</span> Contralto</span>
+        <span class="lg"><span class="pill">T</span> Tenor</span>
+        <span class="lg"><span class="pill">B</span> Bajo</span>
+      </div>
+      <div id="voiceGrid" class="voiceGrid" aria-live="polite"></div>
+      <div style="margin-top:10px">
+        <label class="mini" for="notes">Anotaciones de la audición</label>
+        <textarea id="notes" placeholder="Observaciones generales del cuarteto/octeto..."></textarea>
+      </div>
+      <div class="footerActions">
+        <button class="success" id="btnSave">Guardar audición</button>
+        <button id="btnPDF">Descargar PDF</button>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>Participación</h2>
+      <div class="flex">
+        <button class="ghost" id="btnShowAll">Todos</button>
+        <button class="ghost" id="btnShowPending">Pendientes</button>
+        <button class="ghost" id="btnShowDone">Participaron</button>
+        <button class="ghost" id="btnShowAbsent">Ausentes</button>
+        <button class="warn" id="btnResetParticipation" title="Marcar todos como pendientes">Reset participación</button>
+      </div>
+      <div id="participation" class="participation" style="margin-top:10px"></div>
+      <h2 style="margin-top:14px">Audiciones guardadas</h2>
+      <div id="history" class="history"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- libs -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script>
+/* ====== Datos (por voces) ====== */
+const voices = {
+  S: ["Roshely Ortíz Orta","Belinda Pacheco Torres","Gabriela Michelle Caraballo Frank","Gladys E. Torres Rosado","Grecia del Mar Zayas Echevarría","Victoria N. Castilloveitía Mercado","Xamary Escalante Vélez"],
+  A: ["Charlice Charlotten Rodríguez","Elizabeth Aponte Torres","Irene M Rivera Mundo","Jaimy S. González Maldonado","Jayra M Rentas Santiago","Juanita Vázquez Colón","Julinette Rivera de Jesús","Yarymar Escalante Vélez"],
+  T: ["Alexis J. Rosario Negrón","Luis Joel Morales Peña","Christopher Colón Pagán","Emanuel J. Valentin Hernánez","Felix Luis Arcay Rodríguez","Kevin Jose Colón Colón","Miguel Angel Cruz Torres","Victor Joel Martínez de León"],
+  B: ["Alexander Iglesias Rivera","Harold Omar Rodríguez Tirado","Carlos David Negrón Ramírez","Julio M. Rivera Mundo","Kevin Andrés Rodríguez Ortiz","Manuel Antonio Ortíz Cruz","Melvin Maldonado Montalvo","Pedro Iván Santiago Rivera"],
+};
+
+/* ====== Estado ======
+   participation: 0 = pendiente (rojo), 1 = participó (verde), 2 = ausente (amarillo)
+*/
+let currentSelection = []; // [{voice:'S', name, stars}]
+let participation = {};    // { name: 0|1|2 }
+let history = [];          // [{timestamp, mode, members:[{voice,name,stars}], notes}]
+
+const modeEl = document.getElementById('mode');
+const gridEl = document.getElementById('voiceGrid');
+const historyEl = document.getElementById('history');
+const partEl = document.getElementById('participation');
+const notesEl = document.getElementById('notes');
+const installBtn = document.getElementById('btnInstall');
+
+/* ====== Utils ====== */
+const shuffle = arr => arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const saveLocal = ()=>localStorage.setItem('cmp_auditions', JSON.stringify({participation, history, schema:2}));
+const loadLocal = ()=>{
+  try{
+    const raw = localStorage.getItem('cmp_auditions');
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    history = data.history || [];
+    if(data.participation){
+      const p = data.participation;
+      const isBool = Object.values(p).some(v=>typeof v === 'boolean');
+      if(isBool){
+        participation = {};
+        Object.entries(p).forEach(([k,v])=>{ participation[k] = v ? 1 : 0; });
+      }else{
+        participation = p;
+      }
+    }
+  }catch(e){}
+};
+const ensureParticipation = ()=>{
+  Object.values(voices).flat().forEach(n=>{
+    if(typeof participation[n] === 'undefined') participation[n] = 0;
+  });
+};
+const pendingByVoice = (v)=> voices[v].filter(n=> participation[n]===0 );
+
+/* ====== Render ====== */
+function renderSelection(){
+  gridEl.innerHTML = '';
+  currentSelection.forEach((slot, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'singer';
+    card.innerHTML = `
+      <div class="row">
+        <span class="voiceTag">${slot.voice}</span>
+        <div class="actions">
+          <button class="ghost" data-action="reroll" data-index="${idx}">Re-sort ${slot.voice}</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="name">${slot.name || '—'}</div>
+        <div class="stars" data-index="${idx}" aria-label="Calificación">
+          ${[1,2,3].map(i=>`<div class="star ${slot.stars>=i?'active':''}" data-star="${i}">★</div>`).join('')}
+        </div>
+      </div>
+    `;
+    gridEl.appendChild(card);
+  });
+}
+function renderHistory(){
+  historyEl.innerHTML = '';
+  history.slice().reverse().forEach(item=>{
+    const box = document.createElement('div');
+    const date = new Date(item.timestamp);
+    box.className='saveItem';
+    const list = item.members.map(m=>`${m.voice}: ${m.name} (${m.stars}★)`).join(' · ');
+    box.innerHTML = `
+      <h3>${item.mode==='quartet'?'Cuarteto':'Octeto'} — ${date.toLocaleString()}</h3>
+      <div class="mini">${list}</div>
+      ${item.notes ? `<div style="margin-top:6px">${item.notes}</div>`:''}
+    `;
+    historyEl.appendChild(box);
+  });
+}
+
+let partFilter = 'all';
+function renderParticipation(){
+  partEl.innerHTML = '';
+  const all = Object.entries(participation);
+  const filtered = all.filter(([_,state])=>{
+    if(partFilter==='all') return true;
+    if(partFilter==='done') return state===1;
+    if(partFilter==='pending') return state===0;
+    if(partFilter==='absent') return state===2;
+  });
+  filtered.sort((a,b)=>a[0].localeCompare(b[0],'es'));
+  filtered.forEach(([name,state])=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip ' + (state===0?'pending':state===1?'done':'absent');
+    if(partFilter==='all'){
+      chip.classList.add('clickable');
+      chip.title = 'Clic para alternar Pendiente ↔ Ausente';
+      chip.onclick = ()=>{ participation[name] = (participation[name]===0 ? 2 : 0); saveLocal(); renderParticipation(); };
+    }
+    chip.innerHTML = `<div class="dot"></div><div>${name}</div>`;
+    partEl.appendChild(chip);
+  });
+}
+
+/* ====== Lógica de generación ====== */
+function buildSlotsByMode(mode){
+  return mode==='quartet'
+    ? ['S','A','T','B'].map(v=>({voice:v, name:null, stars:0}))
+    : ['S','S','A','A','T','T','B','B'].map(v=>({voice:v, name:null, stars:0}));
+}
+function pickPendingForVoice(voice, usedInGroup){
+  const candidates = pendingByVoice(voice).filter(n=>!usedInGroup.includes(n));
+  if(candidates.length===0) return null;
+  return shuffle(candidates)[0];
+}
+function generateGroup(){
+  // limpiar textbox de notas al generar
+  notesEl.value = '';
+
+  const mode = modeEl.value;
+  const template = buildSlotsByMode(mode);
+  const used = [];
+  const filled = [];
+
+  for(const slot of template){
+    const pick = pickPendingForVoice(slot.voice, used);
+    if(pick){
+      filled.push({voice:slot.voice, name:pick, stars:0});
+      used.push(pick);
+    }
+  }
+
+  if(filled.length === 0){
+    alert('No quedan coralistas pendientes (todos son ausentes o ya participaron).');
+    currentSelection = []; renderSelection(); return;
+  }
+  if(filled.length < template.length){
+    setTimeout(()=>alert('No había suficientes pendientes para completar el grupo. Se generó con los que faltaban.'),0);
+  }
+  currentSelection = filled;
+  renderSelection();
+}
+
+/* Re-sort de UNA voz respetando pendientes */
+function rerollAt(index){
+  const slot = currentSelection[index];
+  if(!slot) return;
+  const used = currentSelection.map(s=>s.name).filter(Boolean).filter((_,i)=>i!==index);
+  const next = pickPendingForVoice(slot.voice, used);
+  if(!next){ alert('No hay más pendientes disponibles en '+slot.voice+' para re-sort.'); return; }
+  slot.name = next; slot.stars = 0; renderSelection();
+}
+
+/* Limpieza y guardado */
+function clearStars(){ currentSelection.forEach(s=>s.stars=0); renderSelection(); }
+function resetGroup(){ currentSelection = []; renderSelection(); notesEl.value=''; }
+function saveAudition(){
+  if(currentSelection.length===0 || currentSelection.some(s=>!s.name)){ alert('Primero genera el grupo.'); return; }
+  const entry = {
+    timestamp: Date.now(),
+    mode: modeEl.value,
+    members: currentSelection.map(s=>({voice:s.voice, name:s.name, stars:s.stars||0})),
+    notes: notesEl.value.trim()
+  };
+  history.push(entry);
+  entry.members.forEach(m=> participation[m.name] = 1);
+  saveLocal();
+  renderHistory();
+  renderParticipation();
+  if(window.confetti){ confetti({particleCount:90, spread:68, origin:{y:.75}}); }
+}
+
+/* Reset TOTAL con código "Coral" */
+function hardReset(){
+  const code = prompt("Esto borrará audiciones, participación y grupo actual.\n\nEscribe el código para confirmar:");
+  if(code===null) return;
+  if((code||"").trim().toUpperCase() !== "CORAL"){ alert("Código incorrecto. No se realizaron cambios."); return; }
+  localStorage.removeItem('cmp_auditions');
+  history = []; participation = {}; ensureParticipation(); currentSelection = []; notesEl.value = '';
+  renderHistory(); renderParticipation(); renderSelection();
+  alert("Se ha reseteado toda la app.");
+}
+
+/* PDF */
+async function downloadPDF(){
+  const { jsPDF } = window.jspdf || {}; if(!jsPDF){ alert('No se pudo cargar jsPDF.'); return; }
+  const doc = new jsPDF({unit:'pt', format:'a4'}); const margin = 48; let y = margin;
+  doc.setFont('helvetica','bold'); doc.setFontSize(16);
+  doc.text("Coral Municipal de Ponce — Resumen de Audiciones", margin, y); y+=20;
+  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.text("Generado: "+new Date().toLocaleString(), margin, y); y+=16;
+  if(history.length===0){ doc.text("No hay audiciones guardadas aún.", margin, y); y+=20; }
+  else{
+    history.forEach((item, idx)=>{
+      if(y>760){ doc.addPage(); y=margin; }
+      doc.setFont('helvetica','bold'); doc.setFontSize(12);
+      doc.text(`${idx+1}. ${item.mode==='quartet'?'Cuarteto':'Octeto'} — ${new Date(item.timestamp).toLocaleString()}`, margin, y); y+=14;
+      doc.setFont('helvetica','normal'); doc.setFontSize(11);
+      item.members.forEach(m=>{ if(y>780){ doc.addPage(); y=margin; } doc.text(`• ${m.voice} — ${m.name} — ${m.stars}★`, margin+12, y); y+=14; });
+      if(item.notes){ const split = doc.splitTextToSize("Notas: "+item.notes, 520);
+        split.forEach(line=>{ if(y>780){ doc.addPage(); y=margin; } doc.text(line, margin+12, y); y+=14; });
+      }
+      y+=8; doc.setDrawColor(60,80,130); doc.line(margin, y, 560, y); y+=10;
+    });
+  }
+  const names = Object.keys(participation).sort((a,b)=>a.localeCompare(b,'es'));
+  const done = names.filter(n=>participation[n]===1);
+  const pending = names.filter(n=>participation[n]===0);
+  const absent = names.filter(n=>participation[n]===2);
+  const block = (title, arr)=>{
+    if(y>720){ doc.addPage(); y=margin; }
+    doc.setFont('helvetica','bold'); doc.setFontSize(13);
+    doc.text(title+` (${arr.length})`, margin, y); y+=16;
+    doc.setFont('helvetica','normal'); doc.setFontSize(11);
+    if(arr.length===0){ doc.text("— (vacío)", margin+14, y); y+=14; return; }
+    arr.forEach(n=>{ if(y>780){ doc.addPage(); y=margin; } doc.text("• "+n, margin+14, y); y+=14; });
+  };
+  block("Participaron", done); block("Pendientes", pending); block("Ausentes", absent);
+  doc.save("Audiciones_CMP.pdf");
+}
+
+/* ====== Eventos ====== */
+document.getElementById('btnGenerate').addEventListener('click', generateGroup);
+document.getElementById('btnResetCurrent').addEventListener('click', resetGroup);
+document.getElementById('btnClearStars').addEventListener('click', clearStars);
+document.getElementById('btnSave').addEventListener('click', saveAudition);
+document.getElementById('btnPDF').addEventListener('click', downloadPDF);
+document.getElementById('btnHardReset').addEventListener('click', hardReset);
+gridEl.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-action="reroll"]');
+  if(btn){ rerollAt(parseInt(btn.dataset.index,10)); return; }
+  const star = e.target.closest('.star');
+  if(star){ const idx = parseInt(star.parentElement.dataset.index,10); const val = parseInt(star.dataset.star,10);
+    currentSelection[idx].stars = val; renderSelection(); }
+});
+document.getElementById('btnShowAll').onclick = ()=>{ partFilter='all'; renderParticipation(); };
+document.getElementById('btnShowPending').onclick = ()=>{ partFilter='pending'; renderParticipation(); };
+document.getElementById('btnShowDone').onclick = ()=>{ partFilter='done'; renderParticipation(); };
+document.getElementById('btnShowAbsent').onclick = ()=>{ partFilter='absent'; renderParticipation(); };
+document.getElementById('btnResetParticipation').onclick = ()=>{
+  if(confirm("¿Marcar a todos como Pendientes (rojo)? Esto NO cambia los ausentes marcados manualmente.")){
+    Object.keys(participation).forEach(n=>{ if(participation[n]!==2) participation[n]=0; });
+    saveLocal(); renderParticipation();
+  }
+};
+
+/* ====== PWA: Service Worker & Instalar ====== */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('./service-worker.js'));
+}
+
+// "Instalar app" UX
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-block';
+});
+
+installBtn.addEventListener('click', async ()=>{
+  if(!deferredPrompt){
+    // iOS u otros: mostrar hint
+    alert('Para instalar en iOS usa: Compartir → Añadir a pantalla de inicio.');
+    return;
+  }
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if(outcome === 'accepted'){
+    installBtn.textContent = 'Instalada ✔';
+    installBtn.disabled = true;
+  }else{
+    installBtn.textContent = 'Instalar app';
+  }
+  deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', ()=>{
+  installBtn.textContent = 'Instalada ✔';
+  installBtn.disabled = true;
+});
+
+/* ====== Boot ====== */
+loadLocal(); ensureParticipation(); renderParticipation(); renderHistory(); renderSelection();
+</script>
+</body>
+</html>
